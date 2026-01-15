@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <title>Document</title>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li id="nav-one"> one</li>
+            <li id="nav-two"> two</li>
+            <li id="nav-three"> three</li>
+            <li id="nav-four"> four</li>
+        </ul>
+    </nav>
+
+    <div>
+        <div id="one">one</div>
+        <div id="two">two</div>
+        <div id="three">three</div>
+        <div id="four">four</div>
+    </div>
+
+
+ <script>
+    $(document).ready(function() {
+        $("ul").css({
+            "display": "flex",
+            "list-style": "none",
+            "background-color": "lightgray",
+            "padding": "0"
+        });
+
+        $("li").css({
+            "padding": "10px 20px",
+            "cursor": "pointer",
+            "border-right": "1px solid #999"
+        });
+
+        let $contentDivs = $("body > div > div");
+        
+        $contentDivs.hide();
+        $("li").click(function() {
+            let target = "#" + $(this).attr("id").split("-")[1];
+            console.log(target);
+            $contentDivs.hide();   
+            $(target).fadeIn();   
+        });
+    });
+</script>    
+</body>
+</html>

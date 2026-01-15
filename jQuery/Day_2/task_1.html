@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AJAX task</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 { text-align: center; color: #333; }
+
+        /* Search Box Styles */
+        #search-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        #search-box {
+            padding: 10px;
+            width: 80%;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        #posts-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .post-card {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .post-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border-color: #007bff;
+        }
+        .post-card h3 {
+            margin-top: 0;
+            color: #007bff;
+            text-transform: capitalize;
+        }
+        .post-card p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        #load-more-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+        #load-more-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #load-more-btn:hover { background-color: #0056b3; }
+        #load-more-btn:disabled { background-color: #ccc; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <h1>Simple Blog</h1>
+
+    <div id="search-container">
+        <input type="text" id="search-box" placeholder="Search posts by title...">
+    </div>
+
+    <div id="posts-container">
+
+    </div>
+
+    <div id="load-more-container">
+        <button id="load-more-btn">Load More Posts</button>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            let allPosts = []; 
+            let displayedCount = 0;
+            const limit = 10;
+
+            function fetchPosts() {
+                $.ajax({
+                    url: 'https://jsonplaceholder.typicode.com/posts',
+                    method: 'GET',
+                    success: function(data) {
+                        allPosts = data;
+                        renderPosts();
+                    },
+                    error: function(err) {
+                        $('#posts-container').html('<p style="color:red;">Error loading posts.</p>');
+                    }
+                });
+            }
+
+            function renderPosts(filteredData = null) {
+                const dataToRender = filteredData || allPosts;
+                
+                const postsToShow = filteredData ? dataToRender : dataToRender.slice(0, displayedCount + limit);
+                
+                const $container = $('#posts-container');
+                if (displayedCount === 0 || filteredData) $container.empty();
+
+                postsToShow.slice(displayedCount).forEach(post => {
+                    const card = `
+                        <div class="post-card">
+                            <h3>${post.title}</h3>
+                            <p>${post.body}</p>
+                        </div>
+                    `;
+                    $container.append(card);
+                });
+
+                if (!filteredData) {
+                    displayedCount += limit;
+                    if (displayedCount >= allPosts.length) {
+                        $('#load-more-btn').hide();
+                    }
+                } 
+                else {
+                    $('#load-more-btn').hide();
+                }
+            }
+
+            $('#search-box').on('input', function() {
+                const searchTerm = $(this).val().toLowerCase();
+                
+                if (searchTerm === "") {
+                    displayedCount = 0;
+                    $('#load-more-btn').show();
+                    renderPosts();
+                } 
+                else {
+                    const filtered = allPosts.filter(post => 
+                        post.title.toLowerCase().includes(searchTerm)
+                    );
+                    renderPosts(filtered);
+                }
+            });
+
+            $('#load-more-btn').on('click', function() {
+                renderPosts();
+            });
+
+            fetchPosts();
+        });
+    </script>
+</body>
+</html>

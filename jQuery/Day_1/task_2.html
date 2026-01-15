@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <title>Document</title>
+</head>
+<body>
+    <input type="text">
+    <button id="add">add</button>
+
+    <div id="to-do-list">
+
+    </div>
+
+    <script>
+        $("#add").click(function(e) {
+            e.preventDefault();
+            let task = $("input").val();
+            let $taskItem = $("<div></div>").text(task);
+            let $deleteBtn = $("<button>delete</button>").addClass("delete-me");
+
+            $taskItem.append($deleteBtn);
+            $("#to-do-list").append($taskItem);
+            $("input").val("");
+
+        });
+        $("#to-do-list").on("click", ".delete-me", function() {
+            $(this).parent().remove()
+        }); 
+    </script>
+</body>
+</html>
